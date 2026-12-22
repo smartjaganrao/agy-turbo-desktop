@@ -1,0 +1,9 @@
+{
+  "priority": [
+    { "layer": 1, "name": "local_script_cli", "examples": ["osascript", "shell", "pbcopy"] },
+    { "layer": 2, "name": "browser_cdp_dom", "examples": ["chrome-cdp", "playwright"] },
+    { "layer": 3, "name": "accessibility_tree", "tool": "open-computer-use" },
+    { "layer": 4, "name": "visual_canvas_fallback", "tool": "deskDive" }
+  ],
+  "verification": "end_of_batch"
+}

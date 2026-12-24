@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "shortcuts": {
+    "chrome_minimize": {
+      "layer": "layer_1_applescript",
+      "cmd": "osascript -e 'tell application \"Google Chrome\" to set minimized of front window to true'",
+      "note": "Chrome uses 'minimized', not 'miniaturized'"
+    },
+    "chrome_restore": {
+      "layer": "layer_1_applescript",
+      "cmd": "osascript -e 'tell application \"Google Chrome\" to set minimized of front window to false' -e 'tell application \"Google Chrome\" to activate'"
+    },
+    "chrome_focus": {
+      "layer": "layer_1_native_rust",
+      "cmd": "agy-turbo-core open-app chrome"
+    },
+    "chrome_youtube_search": {
+      "layer": "layer_2_chrome_js",
+      "template": "window.location.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(QUERY); 'ok'"
+    },
+    "chatgpt_open": {
+      "layer": "layer_1_native_rust",
+      "cmd": "agy-turbo-core open-app ChatGPT"
+    }
+  }
+}

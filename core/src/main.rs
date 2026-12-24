@@ -154,6 +154,45 @@ fn parse_intent(raw: &str) -> Option<Intent> {
     }
 
     if let Some(rest) = lower
+        .strip_prefix("minimize ")
+        .or_else(|| lower.strip_prefix("minimise "))
+    {
+        let app = rest
+            .strip_prefix("the ")
+            .unwrap_or(rest)
+            .strip_suffix(" app")
+            .unwrap_or(rest.strip_prefix("the ").unwrap_or(rest))
+            .trim();
+        if !app.is_empty() {
+            return Some(Intent {
+                layer: "layer_1_native_rust_fast_intent",
+                cmd: "minimize-app".to_string(),
+                arg: resolve_alias(app).to_string(),
+            });
+        }
+    }
+
+    if let Some(rest) = lower
+        .strip_prefix("restore ")
+        .or_else(|| lower.strip_prefix("unminimize "))
+        .or_else(|| lower.strip_prefix("unminimise "))
+    {
+        let app = rest
+            .strip_prefix("the ")
+            .unwrap_or(rest)
+            .strip_suffix(" app")
+            .unwrap_or(rest.strip_prefix("the ").unwrap_or(rest))
+            .trim();
+        if !app.is_empty() {
+            return Some(Intent {
+                layer: "layer_1_native_rust_fast_intent",
+                cmd: "restore-app".to_string(),
+                arg: resolve_alias(app).to_string(),
+            });
+        }
+    }
+
+    if let Some(rest) = lower
         .strip_prefix("close ")
         .or_else(|| lower.strip_prefix("quit "))
         .and_then(|s| s.strip_suffix(" tab"))
@@ -164,6 +203,45 @@ fn parse_intent(raw: &str) -> Option<Intent> {
                 layer: "layer_1_native_rust_fast_intent",
                 cmd: "close-tab".to_string(),
                 arg: pat.to_string(),
+            });
+        }
+    }
+
+    if let Some(rest) = lower
+        .strip_prefix("minimize ")
+        .or_else(|| lower.strip_prefix("minimise "))
+    {
+        let app = rest
+            .strip_prefix("the ")
+            .unwrap_or(rest)
+            .strip_suffix(" app")
+            .unwrap_or(rest.strip_prefix("the ").unwrap_or(rest))
+            .trim();
+        if !app.is_empty() {
+            return Some(Intent {
+                layer: "layer_1_native_rust_fast_intent",
+                cmd: "minimize-app".to_string(),
+                arg: resolve_alias(app).to_string(),
+            });
+        }
+    }
+
+    if let Some(rest) = lower
+        .strip_prefix("restore ")
+        .or_else(|| lower.strip_prefix("unminimize "))
+        .or_else(|| lower.strip_prefix("unminimise "))
+    {
+        let app = rest
+            .strip_prefix("the ")
+            .unwrap_or(rest)
+            .strip_suffix(" app")
+            .unwrap_or(rest.strip_prefix("the ").unwrap_or(rest))
+            .trim();
+        if !app.is_empty() {
+            return Some(Intent {
+                layer: "layer_1_native_rust_fast_intent",
+                cmd: "restore-app".to_string(),
+                arg: resolve_alias(app).to_string(),
             });
         }
     }
@@ -301,6 +379,47 @@ end tell"#,
     let (code, detail) = run_osascript_capture(&script);
     if code == 0 {
         (0, format!("closed={}", detail))
+    } else {
+        (code, detail)
+    }
+}
+
+fn minimize_app(target: &str) -> (i32, String) {
+    let app = resolve_alias(target);
+    let prop = if app == "Google Chrome" {
+        "minimized"
+    } else {
+        "miniaturized"
+    };
+    let script = format!(
+        "tell application \"{}\" to set {} of front window to true",
+        applescript_escape(app),
+        prop
+    );
+    let (code, detail) = run_osascript_capture(&script);
+    if code == 0 {
+        (0, format!("minimized={}", app))
+    } else {
+        (code, detail)
+    }
+}
+
+fn restore_app(target: &str) -> (i32, String) {
+    let app = resolve_alias(target);
+    let prop = if app == "Google Chrome" {
+        "minimized"
+    } else {
+        "miniaturized"
+    };
+    let script = format!(
+        "tell application \"{}\" to set {} of front window to false\ntell application \"{}\" to activate",
+        applescript_escape(app),
+        prop,
+        applescript_escape(app)
+    );
+    let (code, detail) = run_osascript_capture(&script);
+    if code == 0 {
+        (0, format!("restored={}", app))
     } else {
         (code, detail)
     }
@@ -588,6 +707,8 @@ fn execute_command(cmd: &str, arg: &str, dry_run: bool) -> ExecResult {
     let (layer, (exit_code, detail)) = match cmd {
         "open-app" => ("layer_1_native_rust", open_app(arg)),
         "close-app" => ("layer_1_native_rust", close_app(arg)),
+        "minimize-app" => ("layer_1_native_rust", minimize_app(arg)),
+        "restore-app" => ("layer_1_native_rust", restore_app(arg)),
         "close-tab" => ("layer_1_native_rust", close_tab(arg)),
         "reveal-file" => ("layer_1_native_rust", reveal_file(arg)),
         "excalidraw-paste" => ("layer_1_native_rust", excalidraw_paste(arg)),

@@ -4,3 +4,7 @@ __pycache__/
 *.bak
 
 core/target/
+v3-live/.venv/
+v3-live/native/agy-mouse
+v3-live/native/agy-capture
+v3-live/.env
